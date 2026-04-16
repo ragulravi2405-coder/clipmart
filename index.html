@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bavi Clipmart | Premium Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-soft: #f3f4ff;
+            --accent-purple: #9d8df1;
+            --accent-blue: #84ccf7;
+        }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-soft); color: #2d3436; }
+        
+        /* Modern Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(149, 157, 165, 0.1);
+        }
+
+        .gradient-btn {
+            background: linear-gradient(135deg, #a29bfe 0%, #74b9ff 100%);
+            box-shadow: 0 4px 15px rgba(162, 155, 254, 0.4);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 12px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            background: rgba(45, 52, 54, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            z-index: 100;
+        }
+
+        /* Slide animations */
+        .drawer {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(100%);
+        }
+        .drawer.active { transform: translateY(0); }
+        
+        .badge-out { background: #ff7675; color: white; }
+    </style>
+</head>
+<body class="pb-32">
+
+    <header class="px-6 pt-8 pb-4">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-indigo-400">Handmade Clips</p>
+                <h1 class="text-3xl font-extrabold text-slate-800">Bavi Clipmart</h1>
+            </div>
+            <button onclick="openAdmin()" class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-plus text-indigo-500"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="flex gap-3 overflow-x-auto px-6 mb-6 no-scrollbar">
+        <button class="gradient-btn text-white px-6 py-2 rounded-full text-sm font-semibold whitespace-nowrap">All Items</button>
+        <button class="bg-white text-slate-500 px-6 py-2 rounded-full text-sm font-semibold whitespace-nowrap shadow-sm">New</button>
+        <button class="bg-white text-slate-500 px-6 py-2 rounded-full text-sm font-semibold whitespace-nowrap shadow-sm">Best Sellers</button>
+    </div>
+
+    <div id="product-list" class="product-grid md:grid-cols-3 lg:grid-cols-4">
+        </div>
+
+    <div class="bottom-nav shadow-2xl">
+        <button class="text-white opacity-100"><i class="fa-solid fa-house-chimney text-xl"></i></button>
+        <button onclick="toggleCart()" class="text-white opacity-60 relative">
+            <i class="fa-solid fa-cart-shopping text-xl"></i>
+            <span id="cart-dot" class="absolute -top-1 -right-1 w-2 h-2 bg-pink-400 rounded-full hidden"></span>
+        </button>
+        <a href="https://www.instagram.com/bavi_clipmart" class="text-white opacity-60"><i class="fa-brands fa-instagram text-xl"></i></a>
+    </div>
+
+    <div id="cart-drawer" class="drawer fixed inset-0 z-[110] flex flex-col">
+        <div class="flex-1 bg-black/40" onclick="toggleCart()"></div>
+        <div class="bg-white rounded-t-[40px] p-8 max-h-[80vh] overflow-y-auto">
+            <h2 class="text-2xl font-bold mb-6">Your Bag</h2>
+            <div id="cart-items" class="space-y-6">
+                </div>
+            <div class="mt-8 border-t pt-6">
+                <div class="flex justify-between text-xl font-bold mb-6">
+                    <span>Total</span>
+                    <span id="cart-total">₹0</span>
+                </div>
+                <button onclick="sendWhatsApp()" class="w-full gradient-btn text-white py-5 rounded-3xl font-bold text-lg flex items-center justify-center gap-3">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    Order on WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-modal" class="fixed inset-0 bg-white z-[120] hidden overflow-y-auto p-6">
+        <div class="flex items-center gap-4 mb-8">
+            <button onclick="closeAdmin()" class="text-2xl"><i class="fa-solid fa-chevron-left"></i></button>
+            <h2 class="text-2xl font-bold">Manage Store</h2>
+        </div>
+
+        <div class="glass-card p-6 rounded-[30px] mb-8">
+            <h3 class="font-bold mb-4 text-indigo-600">Add New Product</h3>
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="file" id="img-upload" accept="image/*" class="hidden">
+                    <label for="img-upload" class="flex flex-col items-center justify-center border-2 border-dashed border-indigo-200 rounded-2xl py-8 bg-indigo-50/50 cursor-pointer">
+                        <i class="fa-solid fa-camera text-3xl text-indigo-400 mb-2"></i>
+                        <span class="text-xs font-medium text-indigo-600" id="upload-status">Upload Product Image</span>
+                    </label>
+                </div>
+                <input type="text" id="p-name" placeholder="Item Name" class="w-full p-4 rounded-2xl bg-slate-100 border-none">
+                <input type="number" id="p-price" placeholder="Price (₹)" class="w-full p-4 rounded-2xl bg-slate-100 border-none">
+                <button onclick="saveNewProduct()" class="w-full gradient-btn text-white py-4 rounded-2xl font-bold">Publish to Shop</button>
+            </div>
+        </div>
+
+        <div id="admin-inventory" class="space-y-4">
+            </div>
+    </div>
+
+    <script>
+        const WA_NUMBER = "919597838985";
+        let products = JSON.parse(localStorage.getItem('bavi_store')) || [
+            {id: 1, name: "Velvet Ribbon Clip", price: 120, img: "https://images.unsplash.com/photo-1621112904887-419379ce6824?auto=format&fit=crop&q=80&w=300", stock: 5},
+            {id: 2, name: "Pearl Hair Pin", price: 80, img: "https://images.unsplash.com/photo-1590548784585-643d2b9f2924?auto=format&fit=crop&q=80&w=300", stock: 0}
+        ];
+        let cart = [];
+        let uploadedImgBase64 = "";
+
+        // Handle Image Upload from Mobile Gallery
+        document.getElementById('img-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                uploadedImgBase64 = reader.result;
+                document.getElementById('upload-status').innerText = "✅ Photo Attached";
+                document.getElementById('upload-status').classList.add('text-green-600');
+            }
+            if (file) reader.readAsDataURL(file);
+        });
+
+        function renderShop() {
+            const list = document.getElementById('product-list');
+            list.innerHTML = products.map(p => `
+                <div class="glass-card rounded-[30px] overflow-hidden p-2">
+                    <div class="relative h-40 rounded-[22px] overflow-hidden bg-slate-200">
+                        <img src="${p.img}" class="w-full h-full object-cover">
+                        ${p.stock === 0 ? '<span class="absolute top-2 left-2 badge-out text-[10px] font-bold px-3 py-1 rounded-full uppercase">Sold Out</span>' : ''}
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-bold text-slate-800 truncate">${p.name}</h3>
+                        <p class="text-indigo-500 font-extrabold mt-1">₹${p.price}</p>
+                        <button onclick="addToBag(${p.id})" ${p.stock === 0 ? 'disabled' : ''} 
+                            class="w-full mt-3 py-3 rounded-2xl text-[11px] font-bold uppercase tracking-wider transition-all ${p.stock === 0 ? 'bg-slate-100 text-slate-400' : 'bg-white text-indigo-500 shadow-sm border border-indigo-100 active:scale-95'}">
+                            ${p.stock === 0 ? 'Out of Stock' : 'Add to Bag'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToBag(id) {
+            const item = products.find(p => p.id === id);
+            cart.push(item);
+            document.getElementById('cart-dot').classList.remove('hidden');
+            updateCartUI();
+            toggleCart();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = cart.map((item, index) => `
+                <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-3xl">
+                    <img src="${item.img}" class="w-16 h-16 rounded-2xl object-cover">
+                    <div class="flex-1">
+                        <h4 class="font-bold">${item.name}</h4>
+                        <p class="text-indigo-500 font-bold">₹${item.price}</p>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="text-red-400 p-2"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            `).join('');
+            
+            const total = cart.reduce((acc, item) => acc + item.price, 0);
+            document.getElementById('cart-total').innerText = `₹${total}`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            if(cart.length === 0) document.getElementById('cart-dot').classList.add('hidden');
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('active');
+        }
+
+        function sendWhatsApp() {
+            if(cart.length === 0) return alert("Your bag is empty!");
+            let msg = `*New Order: Bavi Clipmart*%0A------------------%0A`;
+            cart.forEach(i => msg += `• ${i.name} - ₹${i.price}%0A`);
+            msg += `------------------%0A*Total: ${document.getElementById('cart-total').innerText}*`;
+            window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`);
+        }
+
+        // Admin Logic
+        function openAdmin() { document.getElementById('admin-modal').classList.remove('hidden'); renderAdminList(); }
+        function closeAdmin() { document.getElementById('admin-modal').classList.add('hidden'); }
+
+        function saveNewProduct() {
+            const name = document.getElementById('p-name').value;
+            const price = document.getElementById('p-price').value;
+            
+            if(!name || !price || !uploadedImgBase64) return alert("Please add Name, Price, and Photo!");
+
+            products.push({
+                id: Date.now(),
+                name: name,
+                price: parseInt(price),
+                img: uploadedImgBase64,
+                stock: 10
+            });
+
+            localStorage.setItem('bavi_store', JSON.stringify(products));
+            renderShop();
+            renderAdminList();
+            
+            // Reset
+            document.getElementById('p-name').value = "";
+            document.getElementById('p-price').value = "";
+            uploadedImgBase64 = "";
+            document.getElementById('upload-status').innerText = "Upload Product Image";
+            alert("Product Added Successfully!");
+        }
+
+        function deleteItem(id) {
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem('bavi_store', JSON.stringify(products));
+            renderShop();
+            renderAdminList();
+        }
+
+        function toggleStock(id) {
+            const p = products.find(p => p.id === id);
+            p.stock = p.stock === 0 ? 10 : 0;
+            localStorage.setItem('bavi_store', JSON.stringify(products));
+            renderShop();
+            renderAdminList();
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('admin-inventory');
+            list.innerHTML = `<h3 class="font-bold mb-4">Current Inventory</h3>` + products.map(p => `
+                <div class="flex items-center gap-4 bg-white p-3 rounded-2xl shadow-sm">
+                    <img src="${p.img}" class="w-12 h-12 rounded-xl object-cover">
+                    <div class="flex-1"><p class="text-sm font-bold">${p.name}</p></div>
+                    <div class="flex gap-2">
+                        <button onclick="toggleStock(${p.id})" class="px-3 py-1 rounded-lg text-[10px] font-bold ${p.stock > 0 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">
+                            ${p.stock > 0 ? 'In Stock' : 'Out'}
+                        </button>
+                        <button onclick="deleteItem(${p.id})" class="text-red-400"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        renderShop();
+    </script>
+</body>
+</html>
